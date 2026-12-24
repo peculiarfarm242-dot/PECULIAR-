@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Island Roots Farm | Fresh Produce & Pantry Goods — Freeport, The Bahamas</title>
+
+  <!-- Google Fonts: Playfair Display (Headings) & Plus Jakarta Sans (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1f4d36',
+              dark: '#163827',
+              light: '#2a6648',
+            },
+            cream: '#faf8f3',
+            sage: {
+              DEFAULT: '#e6efe8',
+              dark: '#d3e3d7',
+            },
+            amberharvest: {
+              DEFAULT: '#c97b2b',
+              dark: '#ad661f',
+              light: '#f7ece0',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #faf8f3;
+      color: #1c2420;
+    }
+    /* Custom scrollbar for the order drawer */
+    .drawer-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-scroll::-webkit-scrollbar-track {
+      background: #faf8f3;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: #d3e3d7;
+      border-radius: 9999px;
+    }
+    /* Subtle card hover elevation */
+    .product-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(31, 77, 54, 0.14);
+    }
+    /* Toast fade animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sage selection:text-forest">
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY NAVIGATION BAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sage-dark/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand / Logo -->
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-full bg-forest text-cream flex items-center justify-center shadow-sm group-hover:bg-forest-light transition-colors">
+            <!-- Leaf SVG Logo -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span id="navFarmName" class="font-serif text-lg sm:text-xl font-bold text-forest block">Island Roots Farm</span>
+            <span class="text-[11px] uppercase tracking-wider text-forest/70 font-semibold hidden sm:block">Freeport, The Bahamas</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-forest/80">
+          <a href="#shop" onclick="filterProducts('Fresh Produce')" class="hover:text-forest transition-colors">Produce</a>
+          <a href="#shop" onclick="filterProducts('Veggie Products')" class="hover:text-forest transition-colors">Pantry Goods</a>
+          <a href="#how-it-works" class="hover:text-forest transition-colors">How It Works</a>
+          <a href="#contact" class="hover:text-forest transition-colors">Contact</a>
+        </nav>
+
+        <!-- Cart Button -->
+        <button
+          id="openCartBtn"
+          onclick="openCartDrawer()"
+          class="relative flex items-center gap-2.5 bg-forest hover:bg-forest-light active:scale-95 text-cream px-3.5 sm:px-4 py-2.5 rounded-full font-semibold text-sm shadow-md transition-all cursor-pointer"
+          aria-label="Open order cart"
+        >
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1"></circle>
+            <circle cx="19" cy="21" r="1"></circle>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+          </svg>
+          <span class="hidden sm:inline">Order</span>
+          <span id="navCartSubtotal" class="font-bold border-l border-cream/30 pl-2.5">$0.00</span>
+          <span id="navCartBadge" class="absolute -top-1.5 -right-1.5 bg-amberharvest text-white text-xs font-bold min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION                                                       -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative overflow-hidden bg-forest text-cream">
+    <!-- Subtle decorative background pattern -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#e6efe8 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Hero Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Harvest Notice Badge -->
+          <div class="inline-flex items-center gap-2 bg-amberharvest/20 border border-amberharvest/50 text-amberharvest-light px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amberharvest animate-pulse"></span>
+            <span id="heroHarvestNotice">Harvested fresh every Friday — order by Thursday 6 PM</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.12] tracking-tight">
+            Sun-ripened produce &amp; homemade veggie goods, straight from our <span class="italic text-sage">Freeport</span> farm.
+          </h1>
+
+          <p class="text-sage/90 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Grown locally in Grand Bahama and harvested weekly for peak flavor. Shop crisp vegetables, fragrant herbs, and small-batch sauces, salsas, and seasonings made right from our harvest.
+          </p>
+
+          <!-- CTAs -->
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2">
+            <a
+              href="#shop"
+              class="inline-flex items-center justify-center gap-2 bg-amberharvest hover:bg-amberharvest-dark text-white font-semibold px-6 py-3.5 rounded-full shadow-lg transition-all text-center"
+            >
+              Shop Fresh Produce
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a
+              href="#how-it-works"
+              class="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-white/10 text-cream border border-cream/40 font-semibold px-6 py-3.5 rounded-full transition-all text-center"
+            >
+              How Ordering Works
+            </a>
+          </div>
+
+          <!-- Quick Trust Highlights -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs sm:text-sm text-sage/85">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amberharvest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              Cash on Pickup / Delivery
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amberharvest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              Bank Transfer Accepted
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amberharvest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              Free Farm Pickup
+            </span>
+          </div>
+        </div>
+
+        <!-- Hero Visual Card -->
+        <div class="lg:col-span-5">
+          <div class="relative bg-cream rounded-3xl p-4 sm:p-5 shadow-2xl text-forest">
+            <div class="rounded-2xl overflow-hidden bg-sage aspect-[4/3] relative flex items-center justify-center">
+              <!-- Farm-to-table illustration / visual -->
+              <svg class="w-full h-full object-cover" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e6efe8"/>
+                    <stop offset="100%" stop-color="#faf8f3"/>
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="300" fill="url(#sky)"/>
+                <!-- Warm sun -->
+                <circle cx="320" cy="70" r="36" fill="#c97b2b" opacity="0.22"/>
+                <circle cx="320" cy="70" r="24" fill="#c97b2b" opacity="0.85"/>
+                <!-- Rolling garden hills -->
+                <path d="M0 190 Q100 140 210 185 T400 165 L400 300 L0 300 Z" fill="#2a6648"/>
+                <path d="M0 220 Q120 175 240 215 T400 200 L400 300 L0 300 Z" fill="#1f4d36"/>
+                <!-- Crop rows -->
+                <path d="M20 265 Q120 230 220 270 T390 250" stroke="#e6efe8" stroke-width="2" fill="none" opacity="0.25"/>
+                <path d="M10 285 Q130 250 250 288 T400 270" stroke="#e6efe8" stroke-width="2" fill="none" opacity="0.2"/>
+                <!-- Stylized harvest crate in foreground -->
+                <g transform="translate(115, 130)">
+                  <rect x="0" y="55" width="170" height="80" rx="10" fill="#c97b2b"/>
+                  <rect x="0" y="55" width="170" height="16" rx="4" fill="#ad661f"/>
+                  <line x1="0" y1="90" x2="170" y2="90" stroke="#ad661f" stroke-width="3"/>
+                  <line x1="0" y1="115" x2="170" y2="115" stroke="#ad661f" stroke-width="3"/>
+                  <!-- Veggies peeking out -->
+                  <circle cx="42" cy="48" r="22" fill="#d94e3b"/>
+                  <circle cx="72" cy="44" r="18" fill="#e6a82e"/>
+                  <ellipse cx="115" cy="46" rx="28" ry="20" fill="#3a8c57"/>
+                  <circle cx="138" cy="48" r="16" fill="#d94e3b"/>
+                  <path d="M38 26 Q44 16 52 24" stroke="#1f4d36" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <path d="M110 26 Q116 14 128 20" stroke="#1f4d36" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <!-- Floating badge on image -->
+              <div class="absolute bottom-3 left-3 bg-cream/95 backdrop-blur px-3 py-2 rounded-xl shadow-md border border-sage-dark">
+                <p class="text-[11px] uppercase tracking-wider font-bold text-amberharvest">Weekly Favorite</p>
+                <p class="text-sm font-bold text-forest">Family Harvest Box — $25</p>
+              </div>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-xs sm:text-sm px-1">
+              <div>
+                <p class="font-bold text-forest">100% Locally Grown</p>
+                <p class="text-forest/70">Picked fresh in Freeport, GB</p>
+              </div>
+              <button
+                onclick="quickAddBundle()"
+                class="bg-sage hover:bg-sage-dark text-forest font-semibold px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+              >
+                + Add Box
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. SHOP / PRODUCT CATALOG WITH CATEGORY FILTER TABS                   -->
+  <!-- ===================================================================== -->
+  <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <!-- Section Heading -->
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+      <div>
+        <span class="text-amberharvest font-bold text-xs uppercase tracking-widest">This Week's Harvest</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest mt-1">Order Fresh &amp; Pantry Goods</h2>
+        <p class="text-forest/75 mt-2 max-w-xl text-sm sm:text-base">
+          Prices shown in BSD/USD ($). Add items to your order below and choose free farm pickup or local delivery in Freeport at checkout.
+        </p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="categoryTabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Product categories">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Populated dynamically by JavaScript -->
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. HOW ORDERING WORKS (3 SIMPLE STEPS)                                -->
+  <!-- ===================================================================== -->
+  <section id="how-it-works" class="bg-sage/60 border-y border-sage-dark/70 py-14 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-amberharvest font-bold text-xs uppercase tracking-widest">Simple Local Ordering</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-forest mt-1">How Ordering Works</h2>
+        <p class="text-forest/75 mt-2 text-sm sm:text-base">No credit card required online. Reserve your harvest in under a minute and pay when you receive your order.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Step 1 -->
+        <div class="bg-cream rounded-2xl p-6 sm:p-7 border border-sage-dark shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-forest text-cream flex items-center justify-center font-serif text-xl font-bold mb-4">1</div>
+          <h3 class="font-serif text-xl font-bold text-forest mb-2">Choose Your Items</h3>
+          <p class="text-forest/75 text-sm leading-relaxed">
+            Browse our fresh vegetables, herbs, homemade sauces, and weekly harvest boxes. Add your quantities to your order drawer.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-cream rounded-2xl p-6 sm:p-7 border border-sage-dark shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-amberharvest text-white flex items-center justify-center font-serif text-xl font-bold mb-4">2</div>
+          <h3 class="font-serif text-xl font-bold text-forest mb-2">Pick Pickup or Delivery</h3>
+          <p class="text-forest/75 text-sm leading-relaxed">
+            Choose free pickup at our Freeport farm stand or local delivery right to your door anywhere in Freeport for a flat $5.00 fee.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-cream rounded-2xl p-6 sm:p-7 border border-sage-dark shadow-sm relative">
+          <div class="w-12 h-12 rounded-2xl bg-forest text-cream flex items-center justify-center font-serif text-xl font-bold mb-4">3</div>
+          <h3 class="font-serif text-xl font-bold text-forest mb-2">Pay on Receipt or Transfer</h3>
+          <p class="text-forest/75 text-sm leading-relaxed">
+            Submit your order and send it straight to our WhatsApp in one tap. Pay easily with cash on pickup/delivery or local bank transfer.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. CONTACT & HOURS FOOTER                                             -->
+  <!-- ===================================================================== -->
+  <footer id="contact" class="bg-forest text-cream pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-cream/15">
+        <!-- Brand Info -->
+        <div class="space-y-3">
+          <h3 id="footerFarmName" class="font-serif text-2xl font-bold">Island Roots Farm</h3>
+          <p class="text-sage/85 text-sm leading-relaxed max-w-sm">
+            Fresh local produce and small-batch veggie products grown and crafted right here in Freeport, Grand Bahama.
+          </p>
+          <p class="text-xs text-sage/60 pt-1">
+            *Edit farm name, location, WhatsApp number, and prices inside the <code class="bg-black/20 px-1.5 py-0.5 rounded">FARM_CONFIG</code> section at the top of the file.
+          </p>
+        </div>
+
+        <!-- Location & Hours -->
+        <div class="space-y-3 text-sm">
+          <h4 class="font-bold uppercase tracking-wider text-amberharvest-light text-xs">Pickup Location &amp; Hours</h4>
+          <p id="footerLocation" class="text-sage/90 font-medium">Freeport, Grand Bahama, The Bahamas</p>
+          <p id="footerHours" class="text-sage/80 leading-relaxed">
+            Farm Stand Pickup: Fridays &amp; Saturdays, 9:00 AM – 4:00 PM<br />
+            Online Order Cutoff: Thursdays at 6:00 PM
+          </p>
+        </div>
+
+        <!-- Direct Contact / WhatsApp -->
+        <div class="space-y-4">
+          <h4 class="font-bold uppercase tracking-wider text-amberharvest-light text-xs">Questions or Bulk Orders?</h4>
+          <p class="text-sage/85 text-sm">Need produce for a restaurant, event, or weekly kitchen box? Message us directly on WhatsApp.</p>
+          <a
+            id="footerWhatsappBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 bg-amberharvest hover:bg-amberharvest-dark text-white font-semibold px-5 py-3 rounded-full shadow-lg transition-all text-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 20.16C10.57 20.16 9.12 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.67 12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.05 20.16ZM16.57 13.99C16.32 13.86 15.1 13.26 14.87 13.18C14.65 13.1 14.48 13.06 14.32 13.3C14.15 13.55 13.68 14.1 13.53 14.27C13.39 14.43 13.24 14.45 12.99 14.33C12.74 14.2 11.94 13.94 11 13.1C10.26 12.44 9.76 11.62 9.62 11.37C9.47 11.12 9.6 10.99 9.73 10.87C9.84 10.76 9.98 10.58 10.1 10.43C10.22 10.29 10.26 10.18 10.35 10.02C10.43 9.85 10.39 9.71 10.33 9.58C10.26 9.46 9.77 8.24 9.56 7.75C9.36 7.26 9.15 7.33 9 7.32C8.86 7.31 8.69 7.31 8.53 7.31C8.36 7.31 8.09 7.37 7.87 7.62C7.64 7.87 7 8.46 7 9.68C7 10.9 7.89 12.08 8.01 12.24C8.14 12.41 9.76 14.91 12.25 15.98C12.84 16.24 13.3 16.39 13.66 16.51C14.25 16.7 14.79 16.67 15.22 16.61C15.7 16.54 16.69 16.01 16.9 15.43C17.1 14.85 17.1 14.35 17.04 14.25C16.98 14.14 16.82 14.11 16.57 13.99Z"/>
+            </svg>
+            Message Us on WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage/65">
+        <p>&copy; <span id="currentYear"></span> <span id="copyrightFarmName">Island Roots Farm</span>. All rights reserved.</p>
+        <p>Freshly grown in Freeport, Grand Bahama</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 6. SLIDE-OVER ORDER CART & CHECKOUT DRAWER                            -->
+  <!-- ===================================================================== -->
+  <!-- Backdrop -->
+  <div
+    id="cartBackdrop"
+    onclick="closeCartDrawer()"
+    class="fixed inset-0 z-50 bg-forest-dark/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"
+  ></div>
+
+  <!-- Drawer Panel -->
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+    aria-label="Order Cart Drawer"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-sage-dark bg-cream">
+      <div>
+        <h2 class="font-serif text-xl font-bold text-forest">Your Farm Order</h2>
+        <p id="drawerItemCountText" class="text-xs text-forest/70 font-medium">0 items selected</p>
+      </div>
+      <button
+        onclick="closeCartDrawer()"
+        class="p-2 rounded-full hover:bg-sage text-forest transition-colors cursor-pointer"
+        aria-label="Close order cart"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto drawer-scroll px-5 py-4 space-y-6">
+      <!-- Confirmation View (shown after clicking Complete Order) -->
+      <div id="orderConfirmationView" class="hidden space-y-5 py-2">
+        <div class="bg-sage rounded-2xl p-5 border border-sage-dark text-center space-y-2">
+          <div class="w-12 h-12 rounded-full bg-forest text-cream flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h3 class="font-serif text-2xl font-bold text-forest">Order Ready to Send!</h3>
+          <p class="text-sm text-forest/80">
+            Order <span id="confirmOrderNumber" class="font-bold text-forest">#IRF-0000</span>
+          </p>
+          <p class="text-xs text-forest/70">
+            Tap below to send your order details straight to us on WhatsApp, or copy the summary for your records.
+          </p>
+        </div>
+
+        <pre id="confirmSummaryText" class="bg-white border border-sage-dark rounded-xl p-4 text-xs text-forest whitespace-pre-wrap font-sans leading-relaxed"></pre>
+
+        <div class="space-y-2.5">
+          <a
+            id="confirmWhatsappLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full flex items-center justify-center gap-2 bg-forest hover:bg-forest-light text-cream font-semibold py-3.5 px-4 rounded-xl shadow transition-all text-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2Z"/>
+            </svg>
+            Send Order via WhatsApp
+          </a>
+          <button
+            onclick="copyOrderSummary()"
+            class="w-full flex items-center justify-center gap-2 bg-sage hover:bg-sage-dark text-forest font-semibold py-3 px-4 rounded-xl transition-all text-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span id="copyBtnLabel">Copy Order Summary</span>
+          </button>
+          <button
+            onclick="startNewOrder()"
+            class="w-full text-center text-xs font-semibold text-forest/70 hover:text-forest py-2 cursor-pointer"
+          >
+            Start a New Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Cart & Checkout View -->
+      <div id="activeCartView" class="space-y-6">
+        <!-- Cart Items List -->
+        <div id="cartItemsContainer" class="space-y-3">
+          <!-- Populated dynamically by JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyCartState" class="text-center py-10 px-4">
+          <div class="w-16 h-16 rounded-full bg-sage flex items-center justify-center mx-auto mb-3 text-forest/60">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="8" cy="21" r="1"></circle>
+              <circle cx="19" cy="21" r="1"></circle>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+            </svg>
+          </div>
+          <h3 class="font-serif text-lg font-bold text-forest">Your basket is empty</h3>
+          <p class="text-sm text-forest/70 mt-1">Add fresh produce, pantry goods, or a harvest box to start your order.</p>
+          <button
+            onclick="closeCartDrawer()"
+            class="mt-4 bg-forest text-cream text-sm font-semibold px-5 py-2.5 rounded-full cursor-pointer"
+          >
+            Browse Harvest
+          </button>
+        </div>
+
+        <!-- Checkout Form (hidden when cart is empty) -->
+        <div id="checkoutFormSection" class="hidden space-y-5 pt-4 border-t border-sage-dark">
+          <!-- Fulfillment Toggle -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest mb-2">Fulfillment Option</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="fulfillmentPickupBtn"
+                onclick="setFulfillment('pickup')"
+                class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer"
+              >
+                <span class="block text-xs font-bold">Farm Pickup</span>
+                <span class="block text-[11px] opacity-80">Free</span>
+              </button>
+              <button
+                type="button"
+                id="fulfillmentDeliveryBtn"
+                onclick="setFulfillment('delivery')"
+                class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer"
+              >
+                <span class="block text-xs font-bold">Local Delivery</span>
+                <span id="deliveryFeeLabel" class="block text-[11px] opacity-80">Freeport (+$5.00)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest mb-2">Payment Method</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="payCashBtn"
+                onclick="setPaymentMethod('Cash on Pickup / Delivery')"
+                class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer"
+              >
+                <span class="block text-xs font-bold">Cash</span>
+                <span class="block text-[11px] opacity-80">On Pickup/Delivery</span>
+              </button>
+              <button
+                type="button"
+                id="payTransferBtn"
+                onclick="setPaymentMethod('Bank Transfer')"
+                class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer"
+              >
+                <span class="block text-xs font-bold">Bank Transfer</span>
+                <span class="block text-[11px] opacity-80">Details via WhatsApp</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Details -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest">Your Details</label>
+
+            <div>
+              <input
+                type="text"
+                id="custName"
+                placeholder="Full Name *"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-dark focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <input
+                type="tel"
+                id="custPhone"
+                placeholder="Phone / WhatsApp Number *"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-dark focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <select
+                id="custDay"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-dark focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm text-forest"
+              >
+                <option value="">Preferred Pickup / Delivery Day *</option>
+                <option value="Friday (Morning 9 AM – 12 PM)">Friday (Morning 9 AM – 12 PM)</option>
+                <option value="Friday (Afternoon 12 PM – 4 PM)">Friday (Afternoon 12 PM – 4 PM)</option>
+                <option value="Saturday (Morning 9 AM – 12 PM)">Saturday (Morning 9 AM – 12 PM)</option>
+                <option value="Saturday (Afternoon 12 PM – 4 PM)">Saturday (Afternoon 12 PM – 4 PM)</option>
+              </select>
+            </div>
+
+            <div>
+              <textarea
+                id="custNotes"
+                rows="2"
+                placeholder="Delivery address (if applicable) or special notes..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-dark focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none text-sm resize-none"
+              ></textarea>
+            </div>
+
+            <p id="formErrorMsg" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Sticky Footer (Totals + Submit) -->
+    <div id="drawerFooter" class="hidden border-t border-sage-dark bg-white px-5 py-4 space-y-3 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.08)]">
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-forest/80">
+          <span>Subtotal</span>
+          <span id="drawerSubtotal" class="font-semibold">$0.00</span>
+        </div>
+        <div class="flex justify-between text-forest/80">
+          <span id="drawerFulfillmentLabel">Farm Pickup</span>
+          <span id="drawerDeliveryFee" class="font-semibold">Free</span>
+        </div>
+        <div class="flex justify-between text-base font-bold text-forest pt-1.5 border-t border-sage-dark/60">
+          <span>Total (BSD/USD)</span>
+          <span id="drawerTotal">$0.00</span>
+        </div>
+      </div>
+
+      <button
+        onclick="submitOrder()"
+        class="w-full bg-amberharvest hover:bg-amberharvest-dark active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all text-sm cursor-pointer"
+      >
+        Complete Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CONFIGURATION & APPLICATION LOGIC                          -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+     * ✏️ EASY EDIT SECTION: FARM CONFIG
+     * Update your farm name, WhatsApp number, delivery fee, and pickup info
+     * right here — everything on the page updates automatically!
+     * ===================================================================== */
+    const FARM_CONFIG = {
+      name: "Island Roots Farm", // Editable farm name
+      location: "Freeport, Grand Bahama, The Bahamas", // Editable pickup location
+      hours: "Farm Stand Pickup: Fridays & Saturdays, 9:00 AM – 4:00 PM\nOnline Order Cutoff: Thursdays at 6:00 PM",
+      harvestNotice: "Harvested fresh every Friday — order by Thursday 6 PM",
+      whatsappNumber: "12425550199", // Format: country code + number, digits only (e.g., 1242...)
+      deliveryFee: 5.00, // Flat Freeport delivery fee in BSD/USD ($)
+      orderPrefix: "IRF" // Prefix for generated order numbers (e.g. IRF-4821)
+    };
+
+    /* =====================================================================
+     * ✏️ EASY EDIT SECTION: PRODUCT CATALOG
+     * Add, remove, or change prices/availability of your produce & goods.
+     * Categories: "Fresh Produce" | "Veggie Products" | "Farm Bundles"
+     * Availability: "In Stock" | "Limited Batch"
+     * ===================================================================== */
+    const PRODUCTS = [
+      // --- Fresh Produce ---
+      {
+        id: "prod-tomatoes",
+        name: "Vine-Ripened Tomatoes",
+        category: "Fresh Produce",
+        price: 4.00,
+        unit: "lb",
+        availability: "In Stock",
+        emoji: "🍅",
+        color: "#fbeae7",
+        description: "Sweet, juicy Bahamian-grown tomatoes picked ripe on the vine for salads and cooking."
+      },
+      {
+        id: "prod-peppers",
+        name: "Sweet Bell Peppers",
+        category: "Fresh Produce",
+        price: 4.50,
+        unit: "lb",
+        availability: "In Stock",
+        emoji: "🫑",
+        color: "#e9f3ea",
+        description: "Crisp red, yellow, and green bell peppers bursting with fresh garden crunch."
+      },
+      {
+        id: "prod-greens",
+        name: "Crisp Leafy Greens Mix",
+        category: "Fresh Produce",
+        price: 5.00,
+        unit: "bag",
+        availability: "In Stock",
+        emoji: "🥬",
+        color: "#e6efe8",
+        description: "Washed blend of tender lettuce, arugula, and seasonal greens ready to serve."
+      },
+      {
+        id: "prod-herbs",
+        name: "Fresh Culinary Herbs Bundle",
+        category: "Fresh Produce",
+        price: 3.00,
+        unit: "bunch",
+        availability: "In Stock",
+        emoji: "🌿",
+        color: "#eaf4ec",
+        description: "Fragrant bundle of basil, thyme, cilantro, and scallion snipped the morning of harvest."
+      },
+      {
+        id: "prod-cucumbers",
+        name: "Local Cucumbers",
+        category: "Fresh Produce",
+        price: 3.50,
+        unit: "lb",
+        availability: "In Stock",
+        emoji: "🥒",
+        color: "#e8f3ea",
+        description: "Cool, crisp field cucumbers ideal for fresh salads, juices, and pickling."
+      },
+
+      // --- Veggie Products (made from farm veggies) ---
+      {
+        id: "pantry-hotsauce",
+        name: "Island Hot Pepper Sauce",
+        category: "Veggie Products",
+        price: 7.00,
+        unit: "5oz jar",
+        availability: "Limited Batch",
+        emoji: "🌶️",
+        color: "#fdf0e8",
+        description: "Small-batch fiery sauce crafted from our goat peppers, garlic, lime, and farm herbs."
+      },
+      {
+        id: "pantry-salsa",
+        name: "Roasted Tomato & Basil Salsa",
+        category: "Veggie Products",
+        price: 6.50,
+        unit: "8oz jar",
+        availability: "In Stock",
+        emoji: "🫙",
+        color: "#fbeae7",
+        description: "Smoky fire-roasted vine tomatoes blended with sweet basil, onion, and sea salt."
+      },
+      {
+        id: "pantry-pickled",
+        name: "Pickled Pepper & Veggie Mix",
+        category: "Veggie Products",
+        price: 6.00,
+        unit: "8oz jar",
+        availability: "Limited Batch",
+        emoji: "🥕",
+        color: "#f7ece0",
+        description: "Tangy, crunchy medley of sweet peppers, cucumbers, and carrots cured in spiced vinegar."
+      },
+      {
+        id: "pantry-seasoning",
+        name: "Sun-Dried Herb Seasoning Blend",
+        category: "Veggie Products",
+        price: 5.50,
+        unit: "jar",
+        availability: "In Stock",
+        emoji: "🧂",
+        color: "#eef2e6",
+        description: "All-purpose island seasoning made from our slow-dried thyme, basil, parsley, and garlic."
+      },
+
+      // --- Farm Bundles ---
+      {
+        id: "bundle-family",
+        name: "Weekly Family Harvest Box",
+        category: "Farm Bundles",
+        price: 25.00,
+        unit: "box",
+        availability: "Limited Batch",
+        emoji: "🧺",
+        color: "#f7ece0",
+        description: "Our best value! Includes tomatoes, bell peppers, leafy greens, cucumbers, herbs, and a surprise seasonal item."
+      },
+      {
+        id: "bundle-sauce",
+        name: "Salsa & Sauce Lover's Pack",
+        category: "Farm Bundles",
+        price: 18.00,
+        unit: "pack",
+        availability: "In Stock",
+        emoji: "🎁",
+        color: "#e6efe8",
+        description: "Includes 1 Island Hot Pepper Sauce, 1 Roasted Tomato Salsa, and 1 Sun-Dried Herb Seasoning Blend."
+      }
+    ];
+
+    /* =====================================================================
+     * APPLICATION STATE
+     * ===================================================================== */
+    const CATEGORIES = ["All", "Fresh Produce", "Veggie Products", "Farm Bundles"];
+    let activeCategory = "All";
+    let cart = {}; // { [productId]: quantity }
+    let fulfillment = "pickup"; // "pickup" | "delivery"
+    let paymentMethod = "Cash on Pickup / Delivery";
+    let lastGeneratedSummary = "";
+
+    /* =====================================================================
+     * INITIALIZATION
+     * ===================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      applyConfig();
+      renderCategoryTabs();
+      renderProducts();
+      updateCartUI();
+      updateFulfillmentButtons();
+      updatePaymentButtons();
+    });
+
+    function applyConfig() {
+      document.getElementById("navFarmName").textContent = FARM_CONFIG.name;
+      document.getElementById("footerFarmName").textContent = FARM_CONFIG.name;
+      document.getElementById("copyrightFarmName").textContent = FARM_CONFIG.name;
+      document.getElementById("heroHarvestNotice").textContent = FARM_CONFIG.harvestNotice;
+      document.getElementById("footerLocation").textContent = FARM_CONFIG.location;
+      document.getElementById("footerHours").innerHTML = FARM_CONFIG.hours.replace(/\n/g, "<br />");
+      document.getElementById("deliveryFeeLabel").textContent = `Freeport (+$${FARM_CONFIG.deliveryFee.toFixed(2)})`;
+      document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+      const waGreeting = encodeURIComponent(`Hi ${FARM_CONFIG.name}! I have a question about this week's harvest.`);
+      document.getElementById("footerWhatsappBtn").href = `https://wa.me/${FARM_CONFIG.whatsappNumber}?text=${waGreeting}`;
+    }
+
+    /* =====================================================================
+     * CATEGORY TABS & PRODUCT RENDERING
+     * ===================================================================== */
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        const classes = isActive
+          ? "bg-forest text-cream shadow-sm"
+          : "bg-white text-forest border border-sage-dark hover:bg-sage";
+        return `
+          <button
+            onclick="filterProducts('${cat}')"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${classes}"
+            role="tab"
+            aria-selected="${isActive}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function filterProducts(category) {
+      activeCategory = category;
+      renderCategoryTabs();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const filtered = activeCategory === "All"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === activeCategory);
+
+      grid.innerHTML = filtered.map(product => {
+        const qty = cart[product.id] || 0;
+        const badgeClasses = product.availability === "Limited Batch"
+          ? "bg-amberharvest-light text-amberharvest-dark border border-amberharvest/30"
+          : "bg-sage text-forest border border-sage-dark";
+
+        return `
+          <article class="product-card bg-white rounded-2xl border border-sage-dark/80 overflow-hidden flex flex-col">
+            <!-- Visual Header -->
+            <div class="relative h-36 flex items-center justify-center" style="background-color: ${product.color}">
+              <span class="text-6xl select-none drop-shadow-sm" role="img" aria-label="${product.name}">${product.emoji}</span>
+              <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full ${badgeClasses}">
+                ${product.availability}
+              </span>
+              <span class="absolute top-3 right-3 text-[11px] font-semibold text-forest/70 bg-white/80 backdrop-blur px-2.5 py-1 rounded-full">
+                ${product.category}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-serif text-lg font-bold text-forest leading-snug">${product.name}</h3>
+                  <div class="text-right shrink-0">
+                    <span class="font-bold text-forest text-base">$${product.price.toFixed(2)}</span>
+                    <span class="block text-[11px] text-forest/60">per ${product.unit}</span>
+                  </div>
+                </div>
+                <p class="text-sm text-forest/75 mt-2 leading-relaxed">${product.description}</p>
+              </div>
+
+              <!-- Quantity / Add to Order Control -->
+              <div class="pt-2">
+                ${qty === 0 ? `
+                  <button
+                    onclick="changeQty('${product.id}', 1)"
+                    class="w-full bg-forest hover:bg-forest-light active:scale-[0.99] text-cream font-semibold py-2.5 px-4 rounded-xl transition-all text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                    Add to Order
+                  </button>
+                ` : `
+                  <div class="flex items-center justify-between bg-sage rounded-xl p-1 border border-sage-dark">
+                    <button
+                      onclick="changeQty('${product.id}', -1)"
+                      class="w-9 h-9 rounded-lg bg-white hover:bg-cream text-forest font-bold flex items-center justify-center shadow-sm cursor-pointer"
+                      aria-label="Decrease quantity of ${product.name}"
+                    >−</button>
+                    <span class="text-sm font-bold text-forest">${qty} in order</span>
+                    <button
+                      onclick="changeQty('${product.id}', 1)"
+                      class="w-9 h-9 rounded-lg bg-forest hover:bg-forest-light text-cream font-bold flex items-center justify-center shadow-sm cursor-pointer"
+                      aria-label="Increase quantity of ${product.name}"
+                    >+</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+     * CART MANAGEMENT
+     * ===================================================================== */
+    function changeQty(productId, delta) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const current = cart[productId] || 0;
+      const next = current + delta;
+
+      if (next <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = next;
+        if (current === 0 && delta > 0) {
+          showToast(`Added ${product.name} to your order`);
+        }
+      }
+
+      renderProducts();
+      updateCartUI();
+    }
+
+    function removeItem(productId) {
+      delete cart[productId];
+      renderProducts();
+      updateCartUI();
+    }
+
+    function quickAddBundle() {
+      changeQty("bundle-family", 1);
+      openCartDrawer();
+    }
+
+    function getSubtotal() {
+      return Object.entries(cart).reduce((sum, [id, qty]) => {
+        const item = PRODUCTS.find(p => p.id === id);
+        return sum + (item ? item.price * qty : 0);
+      }, 0);
+    }
+
+    function getTotalItems() {
+      return Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+    }
+
+    function updateCartUI() {
+      const totalItems = getTotalItems();
+      const subtotal = getSubtotal();
+      const delivery = fulfillment === "delivery" && totalItems > 0 ? FARM_CONFIG.deliveryFee : 0;
+      const total = subtotal + delivery;
+
+      // Update Sticky Nav
+      document.getElementById("navCartBadge").textContent = totalItems;
+      document.getElementById("navCartSubtotal").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("drawerItemCountText").textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"} selected`;
+
+      const itemsContainer = document.getElementById("cartItemsContainer");
+      const emptyState = document.getElementById("emptyCartState");
+      const checkoutSection = document.getElementById("checkoutFormSection");
+      const drawerFooter = document.getElementById("drawerFooter");
+
+      if (totalItems === 0) {
+        itemsContainer.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        checkoutSection.classList.add("hidden");
+        drawerFooter.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      checkoutSection.classList.remove("hidden");
+      drawerFooter.classList.remove("hidden");
+
+      itemsContainer.innerHTML = Object.entries(cart).map(([id, qty]) => {
+        const item = PRODUCTS.find(p => p.id === id);
+        if (!item) return "";
+        const lineTotal = item.price * qty;
+
+        return `
+          <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-sage-dark/80">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background-color: ${item.color}">
+              ${item.emoji}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-forest text-sm truncate">${item.name}</h4>
+              <p class="text-xs text-forest/70">$${item.price.toFixed(2)} / ${item.unit}</p>
+              <div class="flex items-center gap-2 mt-1.5">
+                <button onclick="changeQty('${id}', -1)" class="w-6 h-6 rounded-md bg-sage hover:bg-sage-dark text-forest font-bold text-xs flex items-center justify-center cursor-pointer">−</button>
+                <span class="text-xs font-bold text-forest min-w-[16px] text-center">${qty}</span>
+                <button onclick="changeQty('${id}', 1)" class="w-6 h-6 rounded-md bg-sage hover:bg-sage-dark text-forest font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
+                <button onclick="removeItem('${id}')" class="ml-auto text-[11px] font-semibold text-red-700/80 hover:text-red-700 cursor-pointer">Remove</button>
+              </div>
+            </div>
+            <div class="text-right font-bold text-forest text-sm shrink-0">
+              $${lineTotal.toFixed(2)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("drawerSubtotal").textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById("drawerFulfillmentLabel").textContent = fulfillment === "delivery" ? "Local Delivery (Freeport)" : "Farm Pickup";
+      document.getElementById("drawerDeliveryFee").textContent = fulfillment === "delivery" ? `$${delivery.toFixed(2)}` : "Free";
+      document.getElementById("drawerTotal").textContent = `$${total.toFixed(2)}`;
+    }
+
+    /* =====================================================================
+     * DRAWER CONTROLS & FULFILLMENT / PAYMENT TOGGLES
+     * ===================================================================== */
+    function openCartDrawer() {
+      const backdrop = document.getElementById("cartBackdrop");
+      const drawer = document.getElementById("cartDrawer");
+      backdrop.classList.remove("opacity-0", "pointer-events-none");
+      drawer.classList.remove("translate-x-full");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCartDrawer() {
+      const backdrop = document.getElementById("cartBackdrop");
+      const drawer = document.getElementById("cartDrawer");
+      backdrop.classList.add("opacity-0", "pointer-events-none");
+      drawer.classList.add("translate-x-full");
+      document.body.style.overflow = "";
+    }
+
+    function setFulfillment(mode) {
+      fulfillment = mode;
+      updateFulfillmentButtons();
+      updateCartUI();
+    }
+
+    function updateFulfillmentButtons() {
+      const pickupBtn = document.getElementById("fulfillmentPickupBtn");
+      const deliveryBtn = document.getElementById("fulfillmentDeliveryBtn");
+      const activeClasses = "border-forest bg-sage text-forest";
+      const inactiveClasses = "border-sage-dark bg-white text-forest/70 hover:border-forest/40";
+
+      pickupBtn.className = `p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${fulfillment === "pickup" ? activeClasses : inactiveClasses}`;
+      deliveryBtn.className = `p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${fulfillment === "delivery" ? activeClasses : inactiveClasses}`;
+    }
+
+    function setPaymentMethod(method) {
+      paymentMethod = method;
+      updatePaymentButtons();
+    }
+
+    function updatePaymentButtons() {
+      const cashBtn = document.getElementById("payCashBtn");
+      const transferBtn = document.getElementById("payTransferBtn");
+      const activeClasses = "border-forest bg-sage text-forest";
+      const inactiveClasses = "border-sage-dark bg-white text-forest/70 hover:border-forest/40";
+
+      cashBtn.className = `p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${paymentMethod.startsWith("Cash") ? activeClasses : inactiveClasses}`;
+      transferBtn.className = `p-3 rounded-xl border-2 text-left transition-all cursor-pointer ${paymentMethod === "Bank Transfer" ? activeClasses : inactiveClasses}`;
+    }
+
+    /* =====================================================================
+     * ORDER SUBMISSION, WHATSAPP LINK & COPY SUMMARY
+     * ===================================================================== */
+    function submitOrder() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const day = document.getElementById("custDay").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+      const errorEl = document.getElementById("formErrorMsg");
+
+      if (!name || !phone || !day) {
+        errorEl.textContent = "Please fill in your full name, phone/WhatsApp number, and preferred pickup or delivery day.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      if (fulfillment === "delivery" && !notes) {
+        errorEl.textContent = "Please enter your Freeport delivery address in the notes box.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+
+      errorEl.classList.add("hidden");
+
+      const orderNum = `${FARM_CONFIG.orderPrefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const subtotal = getSubtotal();
+      const delivery = fulfillment === "delivery" ? FARM_CONFIG.deliveryFee : 0;
+      const total = subtotal + delivery;
+
+      const lines = Object.entries(cart).map(([id, qty]) => {
+        const item = PRODUCTS.find(p => p.id === id);
+        return `• ${qty}x ${item.name} ($${(item.price * qty).toFixed(2)})`;
+      }).join("\n");
+
+      const summary = [
+        `New Order — ${FARM_CONFIG.name}`,
+        `Order #: ${orderNum}`,
+        `--------------------------------`,
+        lines,
+        `--------------------------------`,
+        `Subtotal: $${subtotal.toFixed(2)}`,
+        `${fulfillment === "delivery" ? `Delivery (Freeport): $${delivery.toFixed(2)}` : "Pickup: Free"}`,
+        `TOTAL: $${total.toFixed(2)}`,
+        `Payment: ${paymentMethod}`,
+        `--------------------------------`,
+        `Customer: ${name}`,
+        `Phone: ${phone}`,
+        `Preferred Day: ${day}`,
+        notes ? `Address / Notes: ${notes}` : null
+      ].filter(Boolean).join("\n");
+
+      lastGeneratedSummary = summary;
+
+      document.getElementById("confirmOrderNumber").textContent = `#${orderNum}`;
+      document.getElementById("confirmSummaryText").textContent = summary;
+      document.getElementById("confirmWhatsappLink").href =
+        `https://wa.me/${FARM_CONFIG.whatsappNumber}?text=${encodeURIComponent(summary)}`;
+
+      // Toggle views
+      document.getElementById("activeCartView").classList.add("hidden");
+      document.getElementById("drawerFooter").classList.add("hidden");
+      document.getElementById("orderConfirmationView").classList.remove("hidden");
+    }
+
+    function copyOrderSummary() {
+      const textarea = document.createElement("textarea");
+      textarea.value = lastGeneratedSummary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        const label = document.getElementById("copyBtnLabel");
+        label.textContent = "Copied!";
+        showToast("Order summary copied to clipboard");
+        setTimeout(() => { label.textContent = "Copy Order Summary"; }, 2500);
+      } catch (err) {
+        showToast("Could not copy automatically");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function startNewOrder() {
+      cart = {};
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custDay").value = "";
+      document.getElementById("custNotes").value = "";
+
+      document.getElementById("orderConfirmationView").classList.add("hidden");
+      document.getElementById("activeCartView").classList.remove("hidden");
+
+      renderProducts();
+      updateCartUI();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "animate-toast bg-forest text-cream text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg border border-cream/20";
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
+  </script>
+</body>
+</html>
